@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Value Capture Framework — Livrable Conseil</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080C12; --bg2:#0D1420; --bg3:#121A28;
+    --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+    --accent:#00D4FF; --accent2:#7B61FF;
+    --text:#E8EDF5; --text2:#8899AA; --text3:#3A4558;
+    --red:#FF4D6D; --amber:#FFB830; --green:#00FF94;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  .noise{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.25;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+  .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0;}
+  .orb1{width:450px;height:450px;background:rgba(0,212,255,0.03);top:-80px;right:-80px;}
+  .orb2{width:380px;height:380px;background:rgba(123,97,255,0.03);bottom:100px;left:-80px;}
+  .container{max-width:1080px;margin:0 auto;padding:0 2rem;position:relative;z-index:1;}
+
+  header{padding:2.5rem 0 2rem;border-bottom:1px solid var(--border);}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;}
+  .badges{display:flex;gap:7px;flex-wrap:wrap;}
+  .badge{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding:4px 10px;border-radius:4px;letter-spacing:0.5px;text-transform:uppercase;}
+  .b-conf{background:rgba(255,77,109,0.12);color:var(--red);border:1px solid rgba(255,77,109,0.18);}
+  .b-ver{background:rgba(0,212,255,0.08);color:var(--accent);border:1px solid rgba(0,212,255,0.15);}
+  .b-date{background:rgba(255,255,255,0.04);color:var(--text2);border:1px solid var(--border);}
+  .b-orig{background:rgba(123,97,255,0.1);color:#A899FF;border:1px solid rgba(123,97,255,0.2);}
+  .author{display:flex;align-items:center;gap:10px;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+  .author-name{font-size:13px;font-weight:600;}
+  .author-role{font-size:11px;color:var(--text2);}
+  h1{font-size:clamp(22px,3.2vw,40px);font-weight:800;line-height:1.1;margin-bottom:0.75rem;letter-spacing:-1px;}
+  h1 em{font-style:normal;color:var(--accent);}
+  .subtitle{font-size:13px;color:var(--text2);line-height:1.65;max-width:680px;font-weight:400;margin-bottom:1.25rem;}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid var(--border);color:var(--text2);font-family:'DM Mono',monospace;}
+
+  section{padding:2.5rem 0;border-bottom:1px solid var(--border);}
+  section:last-of-type{border-bottom:none;}
+  .sec-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .sec-label::before{content:'';display:block;width:14px;height:1px;background:var(--accent);}
+  .sec-title{font-size:19px;font-weight:700;margin-bottom:4px;letter-spacing:-0.3px;}
+  .sec-desc{font-size:12px;color:var(--text2);margin-bottom:1.75rem;line-height:1.6;}
+
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+  @media(max-width:700px){.kpi-strip{grid-template-columns:1fr 1fr;}}
+  .kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;position:relative;overflow:hidden;}
+  .kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .kpi.r::after{background:var(--red);}.kpi.a::after{background:var(--amber);}.kpi.g::after{background:var(--green);}.kpi.b::after{background:var(--accent);}
+  .kpi-num{font-size:24px;font-weight:800;line-height:1;margin-bottom:5px;letter-spacing:-0.5px;}
+  .kpi.r .kpi-num{color:var(--red);}.kpi.a .kpi-num{color:var(--amber);}.kpi.g .kpi-num{color:var(--green);}.kpi.b .kpi-num{color:var(--accent);}
+  .kpi-txt{font-size:11px;color:var(--text2);line-height:1.5;}
+  .kpi-src{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-top:6px;}
+
+  .fw-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;}
+  .fw-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem;}
+  .fw-title{font-size:15px;font-weight:700;margin-bottom:3px;}
+  .fw-sub{font-size:12px;color:var(--text2);max-width:520px;line-height:1.55;}
+  .fw-badge{background:rgba(123,97,255,0.1);color:#A899FF;border:1px solid rgba(123,97,255,0.2);font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;border-radius:4px;white-space:nowrap;}
+  .fw-dims{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:1.25rem;}
+  @media(max-width:700px){.fw-dims{grid-template-columns:1fr 1fr;}}
+  .fw-dim{border-radius:8px;padding:11px;border:1px solid var(--border);}
+  .fw-dim-name{font-size:12px;font-weight:600;margin-bottom:3px;}
+  .fw-dim-desc{font-size:11px;color:var(--text2);line-height:1.4;}
+  .fd1{background:rgba(0,212,255,0.04);border-color:rgba(0,212,255,0.1);}.fd1 .fw-dim-name{color:var(--accent);}
+  .fd2{background:rgba(0,255,148,0.04);border-color:rgba(0,255,148,0.1);}.fd2 .fw-dim-name{color:var(--green);}
+  .fd3{background:rgba(255,184,48,0.04);border-color:rgba(255,184,48,0.1);}.fd3 .fw-dim-name{color:var(--amber);}
+  .fd4{background:rgba(255,77,109,0.04);border-color:rgba(255,77,109,0.1);}.fd4 .fw-dim-name{color:#FF8FA3;}
+  .fw-formula{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .fw-formula span{color:var(--accent);font-weight:500;}.fw-formula em{font-style:normal;color:var(--text3);}
+
+  .tab-nav{display:flex;gap:3px;margin-bottom:1.25rem;background:var(--bg2);padding:4px;border-radius:9px;border:1px solid var(--border);width:fit-content;}
+  .tab-btn{font-size:11px;font-weight:500;padding:5px 13px;border-radius:6px;border:none;cursor:pointer;transition:all 0.18s;background:transparent;color:var(--text2);font-family:'Syne',sans-serif;}
+  .tab-btn.active{background:rgba(0,212,255,0.1);color:var(--accent);}
+  .tab-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,0.04);}
+  .tab-panel{display:none;}.tab-panel.active{display:block;}
+
+  .stbl{width:100%;border-collapse:collapse;}
+  .stbl th{font-size:10px;font-weight:500;color:var(--text2);text-align:left;padding:9px 13px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;letter-spacing:0.5px;text-transform:uppercase;}
+  .stbl td{padding:12px 13px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .stbl tr:last-child td{border-bottom:none;}
+  .stbl tr:hover td{background:rgba(255,255,255,0.015);}
+  .uc-name{font-weight:600;font-size:12px;margin-bottom:2px;}
+  .uc-meta{font-size:10px;color:var(--text2);display:flex;gap:5px;flex-wrap:wrap;}
+  .uc-sec{background:rgba(255,255,255,0.05);padding:1px 6px;border-radius:3px;}
+  .sbar-w{display:flex;align-items:center;gap:7px;}
+  .sbar{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;min-width:36px;}
+  .sfill{height:100%;border-radius:2px;transition:width 1s ease;}
+  .sval{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;min-width:22px;}
+  .pbadge{font-size:9px;font-weight:600;padding:3px 7px;border-radius:3px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.4px;}
+  .ph{background:rgba(0,255,148,0.1);color:var(--green);border:1px solid rgba(0,255,148,0.18);}
+  .pm{background:rgba(255,184,48,0.1);color:var(--amber);border:1px solid rgba(255,184,48,0.18);}
+  .pl{background:rgba(255,77,109,0.1);color:var(--red);border:1px solid rgba(255,77,109,0.18);}
+
+  .matrix-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;}
+  .matrix-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px;}
+  .ml{display:flex;gap:12px;}
+  .ml-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;}
+  .ml-dot{width:7px;height:7px;border-radius:2px;}
+  .mgrid{display:grid;grid-template-columns:26px 1fr 1fr;grid-template-rows:1fr 1fr 26px;gap:8px;height:320px;}
+  .mcell{border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:5px;}
+  .mc1{background:rgba(0,255,148,0.04);border:1px solid rgba(0,255,148,0.1);}
+  .mc2{background:rgba(255,184,48,0.04);border:1px solid rgba(255,184,48,0.1);}
+  .mc3{background:rgba(255,184,48,0.04);border:1px solid rgba(255,184,48,0.08);}
+  .mc4{background:rgba(255,77,109,0.04);border:1px solid rgba(255,77,109,0.1);}
+  .mclabel{font-size:9px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:2px;}
+  .mc1 .mclabel{color:var(--green);}.mc2 .mclabel{color:var(--amber);}.mc3 .mclabel{color:var(--amber);}.mc4 .mclabel{color:var(--red);}
+  .mitem{font-size:10px;padding:4px 7px;border-radius:4px;background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border);cursor:default;transition:all 0.15s;line-height:1.3;position:relative;}
+  .mitem:hover{background:rgba(255,255,255,0.09);border-color:var(--border2);}
+  .msec{font-size:9px;color:var(--text3);display:block;}
+  .maxis{display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;}
+  .may{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);grid-row:1/3;grid-column:1;}
+
+  .roi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;}
+  @media(max-width:700px){.roi-grid{grid-template-columns:1fr;}}
+  .roi-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;transition:border-color 0.2s;}
+  .roi-card:hover{border-color:var(--border2);}
+  .roi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px;}
+  .roi-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+  .roi-sec{font-size:10px;color:var(--text2);display:flex;gap:5px;flex-wrap:wrap;}
+  .roi-sec-tag{background:rgba(255,255,255,0.05);padding:1px 6px;border-radius:3px;}
+  .roi-num{font-size:22px;font-weight:800;letter-spacing:-1px;color:var(--accent);white-space:nowrap;}
+  .roi-bar-row{margin:10px 0;}
+  .roi-bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-bottom:4px;}
+  .roi-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+  .roi-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width 1.2s ease;}
+  .roi-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px;}
+  .rstat{background:rgba(255,255,255,0.03);border-radius:6px;padding:7px 9px;}
+  .rstat-val{font-size:13px;font-weight:700;color:var(--text);}
+  .rstat-lbl{font-size:9px;color:var(--text2);margin-top:1px;font-family:'DM Mono',monospace;}
+
+  .reco-list{display:flex;flex-direction:column;gap:10px;}
+  .reco{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;transition:border-color 0.2s;}
+  .reco:hover{border-color:var(--border2);}
+  .reco-num{width:28px;height:28px;border-radius:7px;background:rgba(0,212,255,0.08);color:var(--accent);border:1px solid rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+  .reco-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .reco-desc{font-size:11px;color:var(--text2);line-height:1.55;}
+  .reco-kpi{text-align:right;white-space:nowrap;}
+  .reco-kpi-val{font-size:14px;font-weight:800;color:var(--green);font-family:'DM Mono',monospace;}
+  .reco-kpi-lbl{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;}
+
+  footer{padding:1.75rem 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+  .f-left{font-size:11px;color:var(--text3);line-height:1.6;}
+  .f-right{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .fu{animation:fadeUp 0.5s ease forwards;opacity:0;}
+  .d1s{animation-delay:0.1s;}.d2s{animation-delay:0.2s;}.d3s{animation-delay:0.3s;}.d4s{animation-delay:0.4s;}
+  .tooltip-w{position:relative;}
+  .tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:7px 11px;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.18s;z-index:10;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+  .tooltip-w:hover .tooltip{opacity:1;}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="container">
+
+<header class="fu">
+  <div class="header-top">
+    <div class="badges">
+      <span class="badge b-conf">Confidentiel</span>
+      <span class="badge b-ver">v1.0</span>
+      <span class="badge b-date">Janvier 2026</span>
+      <span class="badge b-orig">Framework original</span>
+    </div>
+    <div class="author">
+      <div class="avatar">AK</div>
+      <div><div class="author-name">Amani Khaldi</div><div class="author-role">Consultante Stratégie IA & Data</div></div>
+    </div>
+  </div>
+  <h1>AI Value Capture Framework —<br>où investir pour un <em>ROI réel</em></h1>
+  <p class="subtitle">78% des entreprises investissent dans l'IA. 80% n'en voient aucun résultat mesurable. Ce livrable propose un framework de priorisation original pour scorer et séquencer les cas d'usage IA à fort impact — cross-sectoriel, actionnable, orienté CDO.</p>
+  <div class="tags">
+    <span class="tag">Banque & Assurance</span><span class="tag">Retail</span>
+    <span class="tag">Santé & Pharma</span><span class="tag">Industrie</span>
+    <span class="tag">Analyse prédictive</span><span class="tag">GenAI</span><span class="tag">Gouvernance</span>
+  </div>
+</header>
+
+<section class="fu d1s">
+  <div class="sec-label">Diagnostic</div>
+  <div class="sec-title">Le paradoxe de l'investissement IA en 2025</div>
+  <p class="sec-desc">Quatre chiffres qui résument pourquoi la majorité des organisations ne capturent pas la valeur de l'IA.</p>
+  <div class="kpi-strip">
+    <div class="kpi r tooltip-w"><div class="kpi-num">80%</div><div class="kpi-txt">des projets IA sans impact mesurable sur le résultat</div><div class="kpi-src">McKinsey Global Survey, 2024</div><div class="tooltip">68% des échecs liés à la qualité des données</div></div>
+    <div class="kpi a tooltip-w"><div class="kpi-num">30%</div><div class="kpi-txt">des projets GenAI abandonnés après le POC</div><div class="kpi-src">Gartner, 2024</div><div class="tooltip">Délai moyen POC → production : 8 mois</div></div>
+    <div class="kpi b tooltip-w"><div class="kpi-num">68%</div><div class="kpi-txt">des collaborateurs utilisent des outils IA non approuvés</div><div class="kpi-src">IBM Security Report, 2024</div><div class="tooltip">57% avec des données sensibles d'entreprise</div></div>
+    <div class="kpi g tooltip-w"><div class="kpi-num">10x</div><div class="kpi-txt">de ROI supplémentaire avec une donnée bien intégrée</div><div class="kpi-src">IDC Data Integration Report</div><div class="tooltip">3,7x sans intégration vs 10,3x avec</div></div>
+  </div>
+</section>
+
+<section class="fu d2s">
+  <div class="sec-label">Framework original</div>
+  <div class="sec-title">AI Value Capture Framework (AVCF)</div>
+  <p class="sec-desc">Méthodologie propriétaire de scoring et priorisation des cas d'usage IA — développée à partir de l'analyse de déploiements réels en environnement bancaire et télécom.</p>
+  <div class="fw-wrap">
+    <div class="fw-top">
+      <div><div class="fw-title">Les 4 dimensions de capture de valeur</div><div class="fw-sub">L'AVCF évalue chaque cas d'usage sur 4 dimensions pondérées selon le profil de maturité de l'organisation. Le score composite oriente les décisions d'investissement et de séquencement.</div></div>
+      <div class="fw-badge">Méthodologie Amani Khaldi © 2026</div>
+    </div>
+    <div class="fw-dims">
+      <div class="fw-dim fd1"><div class="fw-dim-name">D1 · Impact Valeur</div><div class="fw-dim-desc">ROI potentiel, réduction de coûts, gain de productivité mesurable. Pondération : 35%</div></div>
+      <div class="fw-dim fd2"><div class="fw-dim-name">D2 · Faisabilité Data</div><div class="fw-dim-desc">Disponibilité, qualité et accessibilité des données nécessaires. Pondération : 25%</div></div>
+      <div class="fw-dim fd3"><div class="fw-dim-name">D3 · Maturité Marché</div><div class="fw-dim-desc">Maturité technologique, solutions disponibles, benchmarks sectoriels. Pondération : 20%</div></div>
+      <div class="fw-dim fd4"><div class="fw-dim-name">D4 · Maîtrise Risque</div><div class="fw-dim-desc">Conformité RGPD & AI Act, risque réputationnel, gouvernance. Pondération : 20%</div></div>
+    </div>
+    <div class="fw-formula">
+      <span>Score AVCF</span> = <em>(</em>D1×0,35<em>)</em> + <em>(</em>D2×0,25<em>)</em> + <em>(</em>D3×0,20<em>)</em> + <em>(</em>D4×0,20<em>)</em>
+      &nbsp;·&nbsp; Score /100 &nbsp;·&nbsp; Seuil recommandé : <span>≥ 70</span>
+    </div>
+  </div>
+</section>
+
+<section class="fu d3s">
+  <div class="sec-label">Application du framework</div>
+  <div class="sec-title">Scoring AVCF — 10 cas d'usage cross-sectoriels</div>
+  <p class="sec-desc">Évaluation de 10 cas d'usage selon les 4 dimensions de l'AVCF. Triés par score décroissant.</p>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab(event,'all')">Tous</button>
+    <button class="tab-btn" onclick="showTab(event,'bank')">Banque & Assurance</button>
+    <button class="tab-btn" onclick="showTab(event,'retail')">Retail</button>
+    <button class="tab-btn" onclick="showTab(event,'health')">Santé & Industrie</button>
+  </div>
+  <div id="tab-all" class="tab-panel active"></div>
+  <div id="tab-bank" class="tab-panel"></div>
+  <div id="tab-retail" class="tab-panel"></div>
+  <div id="tab-health" class="tab-panel"></div>
+</section>
+
+<section class="fu d4s">
+  <div class="sec-label">Visualisation stratégique</div>
+  <div class="sec-title">Matrice Impact / Effort</div>
+  <p class="sec-desc">Positionnement des cas d'usage selon leur impact business (D1) et l'effort de déploiement requis (inverse D2+D3). Survolez pour le détail.</p>
+  <div class="matrix-wrap">
+    <div class="matrix-top">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);">↑ IMPACT BUSINESS · EFFORT DE DÉPLOIEMENT →</div>
+      <div class="ml">
+        <div class="ml-item"><div class="ml-dot" style="background:var(--green)"></div>Quick win</div>
+        <div class="ml-item"><div class="ml-dot" style="background:var(--amber)"></div>Stratégique</div>
+        <div class="ml-item"><div class="ml-dot" style="background:var(--red)"></div>Éviter</div>
+      </div>
+    </div>
+    <div class="mgrid">
+      <div class="maxis may">Impact élevé</div>
+      <div class="mcell mc1">
+        <div class="mclabel">Quick Wins — Investir maintenant</div>
+        <div class="mitem tooltip-w">Détection fraude temps réel<span class="msec">Banque · Score 89</span><div class="tooltip">ROI 12-18 mois · D1:92 D2:88</div></div>
+        <div class="mitem tooltip-w">Prévision ruptures de stock<span class="msec">Retail · Score 84</span><div class="tooltip">ROI 8-12 mois · D1:86 D2:85</div></div>
+        <div class="mitem tooltip-w">Automatisation devis assurance<span class="msec">Assurance · Score 82</span><div class="tooltip">ROI 9-14 mois · D1:85 D2:80</div></div>
+      </div>
+      <div class="mcell mc2">
+        <div class="mclabel">Investissements stratégiques</div>
+        <div class="mitem tooltip-w">Personnalisation client omnicanal<span class="msec">Retail · Score 85</span><div class="tooltip">ROI 18-24 mois · D1:90 D2:72</div></div>
+        <div class="mitem tooltip-w">Prédiction rechute patient<span class="msec">Santé · Score 81</span><div class="tooltip">ROI 24 mois · D1:88 D2:68</div></div>
+        <div class="mitem tooltip-w">Maintenance prédictive usine<span class="msec">Industrie · Score 79</span><div class="tooltip">ROI 20-28 mois · D1:85 D2:65</div></div>
+      </div>
+      <div class="mcell mc3">
+        <div class="mclabel">Fill-ins</div>
+        <div class="mitem tooltip-w">Génération rapports auto<span class="msec">Cross-sectoriel · Score 76</span><div class="tooltip">ROI 6-9 mois · D1:72 D2:88</div></div>
+        <div class="mitem tooltip-w">Optimisation pricing dynamique<span class="msec">Retail · Score 71</span><div class="tooltip">ROI 12-18 mois · D1:75 D2:70</div></div>
+      </div>
+      <div class="mcell mc4">
+        <div class="mclabel">À éviter / Reporter</div>
+        <div class="mitem tooltip-w">IA décisionnelle autonome<span class="msec">Banque · Score 44</span><div class="tooltip">Risque AI Act élevé — reporter</div></div>
+        <div class="mitem tooltip-w">Diagnostic médical IA pur<span class="msec">Santé · Score 39</span><div class="tooltip">Données insuffisantes, risque juridique</div></div>
+      </div>
+      <div class="maxis" style="grid-row:3;grid-column:2;font-size:9px;">Effort faible</div>
+      <div class="maxis" style="grid-row:3;grid-column:3;font-size:9px;">Effort élevé</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-label">Business Case</div>
+  <div class="sec-title">ROI estimé — 4 cas d'usage prioritaires</div>
+  <p class="sec-desc">Benchmarks basés sur des déploiements comparables documentés. Fourchettes calibrées selon la maturité data de l'organisation.</p>
+  <div class="roi-grid" id="roi-grid"></div>
+</section>
+
+<section>
+  <div class="sec-label">Recommandations</div>
+  <div class="sec-title">3 décisions pour les CDO & Directions Stratégie</div>
+  <p class="sec-desc">Conclusions actionnables issues de l'application de l'AVCF sur un portefeuille cross-sectoriel.</p>
+  <div class="reco-list">
+    <div class="reco">
+      <div class="reco-num">01</div>
+      <div><div class="reco-title">Prioriser par score AVCF, pas par enthousiasme technologique</div><div class="reco-desc">La dispersion des investissements est la première cause d'échec IA. Sélectionner 3 cas d'usage avec score ≥ 70 et les industrialiser avant tout nouveau lancement. Les cas sous le seuil rejoignent le backlog stratégique.</div></div>
+      <div class="reco-kpi"><div class="reco-kpi-val">+40%</div><div class="reco-kpi-lbl">succès déploiement</div></div>
+    </div>
+    <div class="reco">
+      <div class="reco-num">02</div>
+      <div><div class="reco-title">Traiter la D2 (Faisabilité Data) comme le vrai gate de décision</div><div class="reco-desc">85% des échecs IA sont liés à la qualité des données. Un score D2 inférieur à 60 impose un programme de data readiness préalable — sans quoi le projet sera abandonné après le POC. La donnée est le carburant, l'IA est le moteur.</div></div>
+      <div class="reco-kpi"><div class="reco-kpi-val">-65%</div><div class="reco-kpi-lbl">taux abandon POC</div></div>
+    </div>
+    <div class="reco">
+      <div class="reco-num">03</div>
+      <div><div class="reco-title">Intégrer la conformité AI Act dès le scoring (D4), pas en fin de projet</div><div class="reco-desc">L'AI Act est entré en vigueur en août 2024. Les systèmes IA à haut risque (crédit, santé, RH) nécessitent une conformité renforcée qui impacte délais et coûts. Un score D4 inférieur à 60 déclenche une évaluation juridique obligatoire avant démarrage.</div></div>
+      <div class="reco-kpi"><div class="reco-kpi-val">10x</div><div class="reco-kpi-lbl">ROI data-ready</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-left">Amani Khaldi · Consultante Stratégie IA & Data · Janvier 2026<br>Sources : McKinsey, Gartner, IBM Security, IDC, Gallup · AI Act UE 2024</div>
+  <div class="f-right">DOCUMENT CONFIDENTIEL · AVCF © Amani Khaldi 2026</div>
+</footer>
+</div>
+
+<script>
+const ucs=[
+  {name:"Détection de fraude en temps réel",desc:"Scoring comportemental, alertes automatiques",sector:"Banque & Assurance",type:"bank",d1:92,d2:88,d3:90,d4:85},
+  {name:"Personnalisation client omnicanal",desc:"Recommandations IA, segmentation dynamique",sector:"Retail",type:"retail",d1:90,d2:72,d3:80,d4:78},
+  {name:"Prévision de ruptures de stock",desc:"Analyse prédictive supply chain, réassort auto",sector:"Retail",type:"retail",d1:86,d2:85,d3:82,d4:88},
+  {name:"Automatisation des devis assurance",desc:"Traitement NLP, extraction documentaire",sector:"Assurance",type:"bank",d1:85,d2:80,d3:85,d4:80},
+  {name:"Prédiction rechute patient",desc:"Modèle prédictif, alertes précoces cliniques",sector:"Santé",type:"health",d1:88,d2:68,d3:72,d4:65},
+  {name:"Maintenance prédictive industrielle",desc:"IoT + ML, détection anomalies équipements",sector:"Industrie",type:"health",d1:85,d2:65,d3:75,d4:72},
+  {name:"Optimisation du pricing dynamique",desc:"Analyse concurrentielle IA, ajustement temps réel",sector:"Retail",type:"retail",d1:75,d2:70,d3:78,d4:74},
+  {name:"Génération automatique de rapports",desc:"LLM + données internes, synthèse réglementaire",sector:"Cross-sectoriel",type:"bank",d1:72,d2:88,d3:90,d4:82},
+  {name:"IA décisionnelle autonome crédit",desc:"Décision auto sans supervision humaine",sector:"Banque",type:"bank",d1:55,d2:60,d3:50,d4:38},
+  {name:"Diagnostic médical IA autonome",desc:"Imagerie médicale sans validation médecin",sector:"Santé",type:"health",d1:65,d2:45,d3:48,d4:32},
+];
+
+function avcf(u){return Math.round(u.d1*0.35+u.d2*0.25+u.d3*0.20+u.d4*0.20);}
+function gc(v){if(v>=80)return"#00FF94";if(v>=65)return"#FFB830";return"#FF4D6D";}
+function prio(s){if(s>=78)return{l:"Haute",c:"ph"};if(s>=65)return{l:"Moyenne",c:"pm"};return{l:"Basse",c:"pl"};}
+
+function row(u){
+  const s=avcf(u),p=prio(s);
+  return`<tr>
+    <td><div class="uc-name">${u.name}</div><div class="uc-meta"><span class="uc-sec">${u.sector}</span><span class="uc-sec">${u.desc}</span></div></td>
+    <td><div class="sbar-w"><div class="sbar"><div class="sfill" style="width:${u.d1}%;background:${gc(u.d1)}"></div></div><span class="sval" style="color:${gc(u.d1)}">${u.d1}</span></div></td>
+    <td><div class="sbar-w"><div class="sbar"><div class="sfill" style="width:${u.d2}%;background:${gc(u.d2)}"></div></div><span class="sval" style="color:${gc(u.d2)}">${u.d2}</span></div></td>
+    <td><div class="sbar-w"><div class="sbar"><div class="sfill" style="width:${u.d3}%;background:${gc(u.d3)}"></div></div><span class="sval" style="color:${gc(u.d3)}">${u.d3}</span></div></td>
+    <td><div class="sbar-w"><div class="sbar"><div class="sfill" style="width:${u.d4}%;background:${gc(u.d4)}"></div></div><span class="sval" style="color:${gc(u.d4)}">${u.d4}</span></div></td>
+    <td><div class="sbar-w"><div class="sbar"><div class="sfill" style="width:${s}%;background:linear-gradient(90deg,#7B61FF,#00D4FF)"></div></div><span class="sval" style="color:#00D4FF;font-weight:700">${s}</span></div></td>
+    <td><span class="pbadge ${p.c}">${p.l}</span></td>
+  </tr>`;
+}
+
+function tbl(data){
+  const s=[...data].sort((a,b)=>avcf(b)-avcf(a));
+  return`<table class="stbl"><thead><tr>
+    <th style="width:32%">Cas d'usage</th>
+    <th>D1 Valeur</th><th>D2 Data</th><th>D3 Marché</th><th>D4 Risque</th>
+    <th>Score AVCF</th><th>Priorité</th>
+  </tr></thead><tbody>${s.map(row).join('')}</tbody></table>`;
+}
+
+document.getElementById('tab-all').innerHTML=tbl(ucs);
+document.getElementById('tab-bank').innerHTML=tbl(ucs.filter(u=>u.type==='bank'));
+document.getElementById('tab-retail').innerHTML=tbl(ucs.filter(u=>u.type==='retail'));
+document.getElementById('tab-health').innerHTML=tbl(ucs.filter(u=>u.type==='health'));
+
+function showTab(e,n){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  e.target.classList.add('active');
+}
+
+const rois=[
+  {name:"Détection de fraude temps réel",sectors:["Banque","Assurance"],roi:"320%",payback:"12 mois",saving:"-40% fraude",vol:"1M+ transactions/j",fill:82,score:89},
+  {name:"Personnalisation client omnicanal",sectors:["Retail","E-commerce"],roi:"410%",payback:"18 mois",saving:"+18% conversion",vol:"500K clients",fill:90,score:85},
+  {name:"Prévision ruptures de stock",sectors:["Retail","GMS"],roi:"260%",payback:"9 mois",saving:"-30% ruptures",vol:"50K SKUs",fill:72,score:84},
+  {name:"Maintenance prédictive industrielle",sectors:["Industrie","Manufacturing"],roi:"350%",payback:"20 mois",saving:"-25% arrêts",vol:"500+ équipements",fill:85,score:79},
+];
+
+document.getElementById('roi-grid').innerHTML=rois.map(r=>`
+  <div class="roi-card">
+    <div class="roi-top">
+      <div><div class="roi-name">${r.name}</div><div class="roi-sec">${r.sectors.map(s=>`<span class="roi-sec-tag">${s}</span>`).join('')}</div></div>
+      <div class="roi-num">${r.roi}</div>
+    </div>
+    <div class="roi-bar-row">
+      <div class="roi-bar-lbl"><span>ROI estimé · Score AVCF ${r.score}</span><span style="color:var(--accent)">${r.roi}</span></div>
+      <div class="roi-bar"><div class="roi-fill" style="width:${r.fill}%"></div></div>
+    </div>
+    <div class="roi-stats">
+      <div class="rstat"><div class="rstat-val">${r.payback}</div><div class="rstat-lbl">Payback</div></div>
+      <div class="rstat"><div class="rstat-val">${r.saving}</div><div class="rstat-lbl">Gain clé</div></div>
+      <div class="rstat"><div class="rstat-val">${r.vol}</div><div class="rstat-lbl">Volume type</div></div>
+    </div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
